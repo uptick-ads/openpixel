@@ -50,7 +50,9 @@ function makeCertificate() {
 
 function build(env) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'openpixel-'));
-  execFileSync('npm', ['run', 'dist'], { cwd: ROOT, env: { ...process.env, ...env, OPIX_DESTINATION_FOLDER: folder }, stdio: 'pipe' });
+  // Leaves out any pixel settings already in the shell, so each build gets only its own.
+  const shell = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('OPIX_')));
+  execFileSync('npm', ['run', 'dist'], { cwd: ROOT, env: { ...shell, ...env, OPIX_DESTINATION_FOLDER: folder }, stdio: 'pipe' });
   const read = (file) => fs.readFileSync(path.join(folder, file), 'utf8');
   const built = { pixel: read('openpixel.js'), snippet: read('snippet.html') };
   fs.rmSync(folder, { recursive: true });
@@ -72,7 +74,7 @@ for (const { name, func, endpoint, script, env } of BUILDS) {
         <a href="${OUTSIDE_LINK}">Leave</a>
       </body></html>`;
       // Platform puts the visitor's ids in front of the pixel like this, for browsers that block its cookies.
-      const js = `window.uptick_cookies = [" __${func}_eid=${EVENT_ID}"];\n${built.pixel}`;
+      const js = `window.uptick_cookies = [" __${func}_eid=${EVENT_ID}"];\nwindow.ppxdigital_cookies = window.uptick_cookies;\n${built.pixel}`;
 
       const server = https.createServer(CERTIFICATE, (request, response) => {
         const url = new URL(request.url, `https://${request.headers.host}`);
