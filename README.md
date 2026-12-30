@@ -54,6 +54,17 @@ The core files and the snippet are located under the `src/` directory. If you ar
 
 The `src/snippet.js` file is what is compiled into the `dist/snippet.html` file. All of the other files in the `src` directory are compiled into the `dist/openpixel.js` and the minified `dist/openpixel.min.js` files.
 
+## Testing
+The tests build the pixel, load it in headless Chromium and check the beacons it sends. Everything is served from your own machine, so nothing reaches a real tracking server. They need Node 20 or newer and `openssl`.
+
+```
+npm ci
+npx playwright install --only-shell chromium
+npm test
+```
+
+GitHub runs the same thing on every pull request (`.github/workflows/test.yml`).
+
 ## Continuous integration
 You may also need to build different versions of openpixel for different environments with custom options.
 Environment variables can be used to configure the build:
